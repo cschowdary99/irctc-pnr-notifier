@@ -555,9 +555,23 @@ def main() -> int:
                     new_pnrs[pnr_id] = old
                 continue
 
-            old = old_pnrs.get(pnr_id)
+            
             events = build_events(old, status)
             all_events.extend(events)
+            hourly_event = {
+                "kind": "hourly-status",
+                "title": f"Hourly PNR Update: {status.pnr_id}",
+                "body": (
+                    "Your latest IRCTC PNR status update\n\n"
+                    f"PNR ID: {status.pnr_id}\n"
+                    f"Checked at (UTC): {status.checked_at}\n"
+                    f"Provider: {status.provider}\n\n"
+                    f"{status.raw_summary}\n\n"
+                    "This is your automatic hourly status report."
+                ),
+            }
+            
+            all_events.append(hourly_event)
             new_pnrs[pnr_id] = status.to_dict()
 
         for event in all_events:
