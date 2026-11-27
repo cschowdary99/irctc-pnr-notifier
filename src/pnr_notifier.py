@@ -514,10 +514,12 @@ def notify_all(client: httpx.Client, event: dict[str, str]) -> None:
         raise RuntimeError("Notification failure: " + " | ".join(errors))
 
 
+
 def main() -> int:
     env_file = Path(os.getenv("ENV_FILE", ".env"))
     load_env_file(env_file)
 
+    # Load PNR configuration
     pnr_entries = parse_json_env("PNR_LIST_JSON", default=[])
     if not isinstance(pnr_entries, list) or not pnr_entries:
         print("PNR_LIST_JSON must be a non-empty JSON array", file=sys.stderr)
@@ -528,37 +530,55 @@ def main() -> int:
         print("EMT_HEADERS_JSON must be a JSON object", file=sys.stderr)
         return 2
 
+    # Load previous PNR state
     state_file = Path(os.getenv("STATE_FILE", "state/pnr_state.json"))
     state = load_state(state_file)
+
     old_pnrs: dict[str, Any] = state.get("pnrs", {})
     new_pnrs: dict[str, Any] = {}
 
     all_events: list[dict[str, str]] = []
 
+    # Check all configured PNRs
     with httpx.Client() as client:
+
         for entry in pnr_entries:
-            pnr_id = str(entry.get("id") or entry.get("pnr") or "").strip()
+
+            pnr_id = str(
+                entry.get("id") or entry.get("pnr") or ""
+            ).strip()
+
             if not pnr_id:
                 continue
 
-           
-        status, errors = check_one_pnr(client, entry, emt_headers)
-        old = old_pnrs.get(pnr_id)
-        if not status:
-            all_events.append(
-                {
-                    "kind": "provider-failure",
-                    "title": f"PNR {pnr_id}: all providers failed",
-                    "body": "\n".join(errors),
-                }
-            )
-            if old:
-                new_pnrs[pnr_id] = old
-            continue
+            # Get previous status
+            old = old_pnrs.get(pnr_id)
 
-            
+            # Fetch latest PNR status
+            status, errors = check_one_pnr(
+                client, entry, emt_headers
+            )
+
+            # Handle provider failure
+            if not status:
+                all_events.append(
+                    {
+                        "kind": "provider-failure",
+                        "title": f"PNR {pnr_id}: all providers failed",
+                        "body": "\n".join(errors),
+                    }
+                )
+
+                if old:
+                    new_pnrs[pnr_id] = old
+
+                continue
+
+            # Detect status changes
             events = build_events(old, status)
             all_events.extend(events)
+
+            # Create hourly status email
             hourly_event = {
                 "kind": "hourly-status",
                 "title": f"Hourly PNR Update: {status.pnr_id}",
@@ -571,19 +591,28 @@ def main() -> int:
                     "This is your automatic hourly status report."
                 ),
             }
-            
+
             all_events.append(hourly_event)
+
+            # Update latest PNR status
             new_pnrs[pnr_id] = status.to_dict()
 
+        # Send notifications
         for event in all_events:
             notify_all(client, event)
             print(f"notified: {event['title']}")
 
+    # Save updated state
     state["pnrs"] = new_pnrs
     state["updated_at"] = now_iso()
+
     save_state(state_file, state)
 
-    print(f"checked {len(new_pnrs)} PNR(s), generated {len(all_events)} event(s)")
+    print(
+        f"checked {len(new_pnrs)} PNR(s), "
+        f"generated {len(all_events)} event(s)"
+    )
+
     return 0
 
 
