@@ -541,19 +541,20 @@ def main() -> int:
             if not pnr_id:
                 continue
 
-            status, errors = check_one_pnr(client, entry, emt_headers)
-            if not status:
-                all_events.append(
-                    {
-                        "kind": "provider-failure",
-                        "title": f"PNR {pnr_id}: all providers failed",
-                        "body": "\n".join(errors),
-                    }
-                )
-                old = old_pnrs.get(pnr_id)
-                if old:
-                    new_pnrs[pnr_id] = old
-                continue
+           
+        status, errors = check_one_pnr(client, entry, emt_headers)
+        old = old_pnrs.get(pnr_id)
+        if not status:
+            all_events.append(
+                {
+                    "kind": "provider-failure",
+                    "title": f"PNR {pnr_id}: all providers failed",
+                    "body": "\n".join(errors),
+                }
+            )
+            if old:
+                new_pnrs[pnr_id] = old
+            continue
 
             
             events = build_events(old, status)
