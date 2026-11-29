@@ -2,20 +2,20 @@
   "pnrs": {
     "my-train": {
       "chart_prepared": false,
-      "checked_at": "2026-11-29T08:49:30.995324+00:00",
+      "checked_at": "2026-11-29T17:54:12.978900+00:00",
       "confirmed": false,
       "current_statuses": [
-        "RAC  9",
-        "RAC  10",
-        "RAC  11",
-        "RAC  12"
+        "RAC  5",
+        "RAC  6",
+        "RAC  7",
+        "RAC  8"
       ],
       "pnr": "2627060123",
       "pnr_id": "my-train",
       "provider": "easemytrip",
-      "raw_summary": "Train 12724 TELANGANA EXP | Chart: Chart Not Prepared | Current: RAC  9, RAC  10, RAC  11, RAC  12",
+      "raw_summary": "Train 12724 TELANGANA EXP | Chart: Chart Not Prepared | Current: RAC  5, RAC  6, RAC  7, RAC  8",
       "waiting_numbers": []
     }
   },
-  "updated_at": "2026-11-29T08:49:31.433033+00:00"
+  "updated_at": "2026-11-29T17:54:13.389073+00:00"
 }
