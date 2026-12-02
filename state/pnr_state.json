@@ -2,7 +2,7 @@
   "pnrs": {
     "my-train": {
       "chart_prepared": false,
-      "checked_at": "2026-12-01T16:09:28.072567+00:00",
+      "checked_at": "2026-12-02T13:55:18.903163+00:00",
       "confirmed": false,
       "current_statuses": [
         "RAC  5",
@@ -17,5 +17,5 @@
       "waiting_numbers": []
     }
   },
-  "updated_at": "2026-12-01T16:09:28.323401+00:00"
+  "updated_at": "2026-12-02T13:55:19.539538+00:00"
 }
